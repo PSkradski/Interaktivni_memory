@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interaktivni Memory</title>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <main class="app">
+
+    <!-- Početni ekran -->
+    <section id="start-screen" class="screen active">
+      <h1>Interaktivni Memory</h1>
+      <p class="intro-text">
+        Spoji slovo s njegovim zvukom.
+      </p>
+      <button id="start-button" class="main-button">
+        Započni igru
+      </button>
+    </section>
+
+    <!-- Ekran za odabir razine -->
+    <section id="level-screen" class="screen">
+      <h2>Odaberi razinu</h2>
+
+      <div class="level-buttons">
+        <button class="level-button" data-level="easy">Lagano</button>
+        <button class="level-button" data-level="medium">Srednje</button>
+        <button class="level-button" data-level="hard">Teško</button>
+      </div>
+    </section>
+
+    <!-- Ekran igre -->
+    <section id="game-screen" class="screen">
+      <h2>Pronađi parove</h2>
+
+      <div class="game-info">
+        <p>Pronađeni parovi: <span id="matched-count">0</span></p>
+        <p id="message">Klikni dvije kartice.</p>
+      </div>
+
+      <div id="game-board" class="game-board">
+        <!-- Kartice se dodaju pomoću JavaScripta -->
+      </div>
+    </section>
+
+    <!-- Završni ekran -->
+    <section id="end-screen" class="screen">
+      <h2>Bravo!</h2>
+      <p id="final-message">
+        Uspješno si pronašao sve parove.
+      </p>
+
+      <button id="play-again-button" class="main-button">
+        Igraj ponovno
+      </button>
+
+      <button id="change-level-button" class="secondary-button">
+        Odaberi drugu razinu
+      </button>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
