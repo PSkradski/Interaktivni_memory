@@ -15,7 +15,7 @@
     <section id="start-screen" class="screen active">
       <h1>Interaktivni Memory</h1>
       <p class="intro-text">
-        Spoji slovo s njegovim zvukom.
+        Pronađi parove slova i osvoji zvjezdice.
       </p>
       <button id="start-button" class="main-button">
         Započni igru
@@ -24,23 +24,27 @@
 
     <!-- Ekran za odabir razine -->
     <section id="level-screen" class="screen">
+      <button class="back-button" data-target="start">Početna</button>
       <h2>Odaberi razinu</h2>
 
       <div class="level-buttons">
-        <button class="level-button" data-level="easy">Lagano</button>
-        <button class="level-button" data-level="medium">Srednje</button>
-        <button class="level-button" data-level="hard">Teško</button>
+        <button class="level-button" data-level="easy">Lagano<br><span>3 para slova</span></button>
+        <button class="level-button" data-level="medium">Srednje<br><span>4 para slova</span></button>
+        <button class="level-button" data-level="hard">Teško<br><span>6 parova slova</span></button>
       </div>
     </section>
 
     <!-- Ekran igre -->
     <section id="game-screen" class="screen">
+      <button class="back-button" data-target="start">Početna</button>
       <h2>Pronađi parove</h2>
 
       <div class="game-info">
-        <p>Pronađeni parovi: <span id="matched-count">0</span></p>
-        <p id="message">Klikni dvije kartice.</p>
+        <p>Pronađeni parovi: <span id="matched-count">0</span>/<span id="total-pairs">0</span></p>
+        <p>Pokušaji: <span id="attempt-count">0</span></p>
       </div>
+
+      <p id="message" class="message" aria-live="polite">Klikni dvije kartice i pronađi par.</p>
 
       <div id="game-board" class="game-board">
         <!-- Kartice se dodaju pomoću JavaScripta -->
@@ -49,10 +53,13 @@
 
     <!-- Završni ekran -->
     <section id="end-screen" class="screen">
+      <button class="back-button" data-target="start">Početna</button>
       <h2>Bravo!</h2>
-      <p id="final-message">
+      <p id="final-message" aria-live="polite">
         Uspješno si pronašao sve parove.
       </p>
+      <p class="stars-label">Tvoj rezultat:</p>
+      <p id="stars" class="stars">★★★</p>
 
       <button id="play-again-button" class="main-button">
         Igraj ponovno
