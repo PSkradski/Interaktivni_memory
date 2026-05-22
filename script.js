@@ -1,31 +1,56 @@
-// Osnovni podaci igre: velika i mala slova.
+// Skup hrvatskih slova koji se koristi u sve tri igre.
 const letters = [
   { upper: "A", lower: "a" },
+  { upper: "B", lower: "b" },
+  { upper: "C", lower: "c" },
+  { upper: "Č", lower: "č" },
+  { upper: "D", lower: "d" },
   { upper: "E", lower: "e" },
   { upper: "I", lower: "i" },
-  { upper: "O", lower: "o" },
-  { upper: "U", lower: "u" },
-  { upper: "M", lower: "m" },
-  { upper: "S", lower: "s" },
+  { upper: "K", lower: "k" },
   { upper: "L", lower: "l" },
-  { upper: "R", lower: "r" },
+  { upper: "M", lower: "m" },
   { upper: "N", lower: "n" },
-  { upper: "Š", lower: "š" },
+  { upper: "O", lower: "o" },
+  { upper: "P", lower: "p" },
+  { upper: "R", lower: "r" },
+  { upper: "S", lower: "s" },
+  { upper: "T", lower: "t" },
+  { upper: "U", lower: "u" },
+  { upper: "V", lower: "v" },
+  { upper: "Z", lower: "z" },
   { upper: "Ž", lower: "ž" }
 ];
 
-// Broj parova po razini.
-const levels = {
-  easy: 3,
-  medium: 4,
-  hard: 6
-};
-
-// Dodatni pokušaji za zvjezdice po razini.
-const starLimits = {
-  easy: { three: 3, two: 5 },
-  medium: { three: 5, two: 8 },
-  hard: { three: 8, two: 12 }
+// Postavke za igre i razine.
+const gameSettings = {
+  memory: {
+    title: "Memory slova",
+    instruction: "Spoji veliko i malo slovo.",
+    levels: {
+      easy: { pairs: 3 },
+      medium: { pairs: 4 },
+      hard: { pairs: 6 }
+    }
+  },
+  clickLetter: {
+    title: "Klikni slovo",
+    instruction: "Klikni traženo slovo.",
+    levels: {
+      easy: { options: 3, questions: 5 },
+      medium: { options: 4, questions: 6 },
+      hard: { options: 5, questions: 8 }
+    }
+  },
+  lowercase: {
+    title: "Pronađi malo slovo",
+    instruction: "Pronađi malo slovo za prikazano veliko slovo.",
+    levels: {
+      easy: { options: 3, questions: 5 },
+      medium: { options: 4, questions: 6 },
+      hard: { options: 5, questions: 8 }
+    }
+  }
 };
 
 // Lokalni zvučni efekti za povratnu informaciju.
@@ -40,30 +65,52 @@ let audioContext = null;
 // Dohvaćanje elemenata iz HTML-a.
 const screens = {
   start: document.getElementById("start-screen"),
-  level: document.getElementById("level-screen"),
   game: document.getElementById("game-screen"),
   end: document.getElementById("end-screen")
 };
 
-const startButton = document.getElementById("start-button");
+const gameOptionButtons = document.querySelectorAll(".game-option");
 const levelButtons = document.querySelectorAll(".level-button");
 const backButtons = document.querySelectorAll(".back-button");
+const startButton = document.getElementById("start-button");
+const selectionMessage = document.getElementById("selection-message");
 const playAgainButton = document.getElementById("play-again-button");
-const changeLevelButton = document.getElementById("change-level-button");
+const changeGameButton = document.getElementById("change-game-button");
+
+const gameTitle = document.getElementById("game-title");
+const gameInstruction = document.getElementById("game-instruction");
 const gameBoard = document.getElementById("game-board");
+const messageElement = document.getElementById("message");
+const targetText = document.getElementById("target-text");
+
+const pairsInfo = document.getElementById("pairs-info");
+const taskInfo = document.getElementById("task-info");
+const correctInfo = document.getElementById("correct-info");
 const matchedCountElement = document.getElementById("matched-count");
 const totalPairsElement = document.getElementById("total-pairs");
+const taskCountElement = document.getElementById("task-count");
+const totalTasksElement = document.getElementById("total-tasks");
+const correctCountElement = document.getElementById("correct-count");
+const questionTotalElement = document.getElementById("question-total");
 const attemptCountElement = document.getElementById("attempt-count");
-const messageElement = document.getElementById("message");
+
 const finalMessage = document.getElementById("final-message");
 const starsElement = document.getElementById("stars");
 
-let currentLevel = "easy";
-let totalPairs = 0;
-let matchedPairs = 0;
+let selectedGame = "";
+let selectedLevel = "";
+let currentGame = "";
+let currentLevel = "";
 let attempts = 0;
+let matchedPairs = 0;
+let totalPairs = 0;
 let selectedCards = [];
 let boardLocked = false;
+let correctAnswers = 0;
+let totalQuestions = 0;
+let currentQuestionIndex = 0;
+let questionLetters = [];
+let currentQuestion = null;
 
 // Prikazuje samo jedan ekran aplikacije.
 function showScreen(screenName) {
@@ -74,15 +121,15 @@ function showScreen(screenName) {
   screens[screenName].classList.add("active");
 }
 
-// Miješa polje kartica kako bi svaka igra bila drugačija.
-function shuffleCards(cards) {
-  const shuffled = [...cards];
+// Miješa polje kako bi svaki pokušaj igre bio malo drugačiji.
+function shuffleItems(items) {
+  const shuffled = [...items];
 
   for (let index = shuffled.length - 1; index > 0; index--) {
     const randomIndex = Math.floor(Math.random() * (index + 1));
-    const temporaryCard = shuffled[index];
+    const temporaryItem = shuffled[index];
     shuffled[index] = shuffled[randomIndex];
-    shuffled[randomIndex] = temporaryCard;
+    shuffled[randomIndex] = temporaryItem;
   }
 
   return shuffled;
@@ -155,23 +202,85 @@ function playSound(name) {
   }
 }
 
-// Vraća broj zvjezdica prema broju pokušaja.
-function getStars() {
-  const limits = starLimits[currentLevel];
-
-  if (attempts <= totalPairs + limits.three) {
-    return "★★★";
-  }
-
-  if (attempts <= totalPairs + limits.two) {
-    return "★★☆";
-  }
-
-  return "★☆☆";
+// Osvježava gumb za početak igre nakon odabira igre i razine.
+function updateStartButton() {
+  const ready = selectedGame && selectedLevel;
+  startButton.disabled = !ready;
+  selectionMessage.textContent = ready ? "Spremno za igru." : "Odaberi igru i razinu.";
 }
 
-// Stvara HTML gumb koji predstavlja jednu memory karticu.
-function createCard(cardData) {
+// Vizualno označava odabranu igru.
+function selectGame(gameName) {
+  selectedGame = gameName;
+
+  gameOptionButtons.forEach((button) => {
+    const selected = button.dataset.game === gameName;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", selected.toString());
+  });
+
+  updateStartButton();
+}
+
+// Vizualno označava odabranu razinu.
+function selectLevel(levelName) {
+  selectedLevel = levelName;
+
+  levelButtons.forEach((button) => {
+    const selected = button.dataset.level === levelName;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", selected.toString());
+  });
+
+  updateStartButton();
+}
+
+// Priprema zajedničke elemente ekrana igre.
+function prepareGameScreen(gameName) {
+  const settings = gameSettings[gameName];
+
+  gameTitle.textContent = settings.title;
+  gameInstruction.textContent = settings.instruction;
+  gameBoard.innerHTML = "";
+  gameBoard.classList.remove("answer-board");
+  setMessage("Klikni i riješi zadatak.");
+  targetText.classList.add("hidden");
+}
+
+// Postavlja prikaz statistike za memory igru.
+function showMemoryInfo() {
+  pairsInfo.classList.remove("hidden");
+  taskInfo.classList.add("hidden");
+  correctInfo.classList.add("hidden");
+}
+
+// Postavlja prikaz statistike za mini igre.
+function showQuestionInfo() {
+  pairsInfo.classList.add("hidden");
+  taskInfo.classList.remove("hidden");
+  correctInfo.classList.remove("hidden");
+}
+
+// Pokreće odabranu igru.
+function startSelectedGame() {
+  if (!selectedGame || !selectedLevel) {
+    selectionMessage.textContent = "Odaberi igru i razinu.";
+    return;
+  }
+
+  currentGame = selectedGame;
+  currentLevel = selectedLevel;
+
+  if (currentGame === "memory") {
+    startMemoryGame();
+    return;
+  }
+
+  startQuestionGame();
+}
+
+// Stvara karticu za memory igru.
+function createMemoryCard(cardData) {
   const card = document.createElement("button");
   const isUpperCard = cardData.type === "upper";
 
@@ -189,14 +298,14 @@ function createCard(cardData) {
   content.textContent = cardData.value;
 
   card.appendChild(content);
-  card.addEventListener("click", () => handleCardClick(card));
+  card.addEventListener("click", () => handleMemoryCardClick(card));
 
   return card;
 }
 
-// Priprema kartice za odabranu razinu.
-function buildDeck(pairCount) {
-  const selectedLetters = shuffleCards(letters).slice(0, pairCount);
+// Priprema kartice za memory igru.
+function buildMemoryDeck(pairCount) {
+  const selectedLetters = shuffleItems(letters).slice(0, pairCount);
   const cards = [];
 
   selectedLetters.forEach((item) => {
@@ -204,13 +313,17 @@ function buildDeck(pairCount) {
     cards.push({ pair: item.upper, value: item.lower, type: "lower" });
   });
 
-  return shuffleCards(cards);
+  return shuffleItems(cards);
 }
 
-// Pokreće novu igru za zadanu razinu.
-function startGame(level) {
-  currentLevel = level;
-  totalPairs = levels[level];
+// Pokreće memory igru.
+function startMemoryGame() {
+  const settings = gameSettings.memory.levels[currentLevel];
+
+  prepareGameScreen("memory");
+  showMemoryInfo();
+
+  totalPairs = settings.pairs;
   matchedPairs = 0;
   attempts = 0;
   selectedCards = [];
@@ -219,18 +332,16 @@ function startGame(level) {
   matchedCountElement.textContent = matchedPairs;
   totalPairsElement.textContent = totalPairs;
   attemptCountElement.textContent = attempts;
-  setMessage("Klikni dvije kartice i pronađi par.");
-  gameBoard.innerHTML = "";
 
-  buildDeck(totalPairs).forEach((cardData) => {
-    gameBoard.appendChild(createCard(cardData));
+  buildMemoryDeck(totalPairs).forEach((cardData) => {
+    gameBoard.appendChild(createMemoryCard(cardData));
   });
 
   showScreen("game");
 }
 
-// Otvara karticu i provjerava treba li usporediti par.
-function handleCardClick(card) {
+// Otvara memory karticu i provjerava treba li usporediti par.
+function handleMemoryCardClick(card) {
   if (boardLocked || card.classList.contains("is-open") || card.classList.contains("is-matched")) {
     return;
   }
@@ -240,12 +351,12 @@ function handleCardClick(card) {
   selectedCards.push(card);
 
   if (selectedCards.length === 2) {
-    checkSelectedCards();
+    checkMemoryCards();
   }
 }
 
-// Provjerava jesu li dvije otvorene kartice točan par.
-function checkSelectedCards() {
+// Provjerava jesu li dvije otvorene memory kartice točan par.
+function checkMemoryCards() {
   const [firstCard, secondCard] = selectedCards;
   const sameLetter = firstCard.dataset.pair === secondCard.dataset.pair;
   const differentTypes = firstCard.dataset.type !== secondCard.dataset.type;
@@ -254,15 +365,15 @@ function checkSelectedCards() {
   attemptCountElement.textContent = attempts;
 
   if (sameLetter && differentTypes) {
-    markCardsAsMatched(firstCard, secondCard);
+    markMemoryCardsAsMatched(firstCard, secondCard);
     return;
   }
 
-  closeCardsAfterDelay(firstCard, secondCard);
+  closeMemoryCardsAfterDelay(firstCard, secondCard);
 }
 
-// Označava točan par i provjerava je li igra završila.
-function markCardsAsMatched(firstCard, secondCard) {
+// Označava točan memory par i provjerava je li igra završila.
+function markMemoryCardsAsMatched(firstCard, secondCard) {
   firstCard.classList.add("is-matched");
   secondCard.classList.add("is-matched");
   firstCard.disabled = true;
@@ -279,8 +390,8 @@ function markCardsAsMatched(firstCard, secondCard) {
   }
 }
 
-// Zatvara netočan par nakon kratke pauze.
-function closeCardsAfterDelay(firstCard, secondCard) {
+// Zatvara netočan memory par nakon kratke pauze.
+function closeMemoryCardsAfterDelay(firstCard, secondCard) {
   boardLocked = true;
   setMessage("Pokušaj ponovno", "wrong");
   playSound("wrong");
@@ -293,37 +404,193 @@ function closeCardsAfterDelay(firstCard, secondCard) {
 
     selectedCards = [];
     boardLocked = false;
-    setMessage("Klikni dvije kartice i pronađi par.");
+    setMessage("Klikni i riješi zadatak.");
   }, 900);
 }
 
-// Prikazuje završni ekran s rezultatom.
+// Pokreće jednu od mini igara s pitanjima.
+function startQuestionGame() {
+  const settings = gameSettings[currentGame].levels[currentLevel];
+
+  prepareGameScreen(currentGame);
+  showQuestionInfo();
+
+  totalQuestions = settings.questions;
+  correctAnswers = 0;
+  attempts = 0;
+  currentQuestionIndex = 0;
+  questionLetters = shuffleItems(letters).slice(0, totalQuestions);
+  boardLocked = false;
+
+  totalTasksElement.textContent = totalQuestions;
+  questionTotalElement.textContent = totalQuestions;
+  correctCountElement.textContent = correctAnswers;
+  attemptCountElement.textContent = attempts;
+
+  showScreen("game");
+  renderQuestion();
+}
+
+// Prikazuje trenutno pitanje za mini igre.
+function renderQuestion() {
+  const settings = gameSettings[currentGame].levels[currentLevel];
+  currentQuestion = questionLetters[currentQuestionIndex];
+  boardLocked = false;
+
+  taskCountElement.textContent = currentQuestionIndex + 1;
+  correctCountElement.textContent = correctAnswers;
+  attemptCountElement.textContent = attempts;
+  setMessage("Klikni i riješi zadatak.");
+  targetText.classList.remove("hidden");
+
+  if (currentGame === "clickLetter") {
+    targetText.textContent = `Klikni slovo: ${currentQuestion.upper}`;
+  } else {
+    targetText.textContent = `Pronađi malo slovo za: ${currentQuestion.upper}`;
+  }
+
+  gameBoard.innerHTML = "";
+  gameBoard.classList.add("answer-board");
+
+  buildQuestionOptions(settings.options).forEach((option) => {
+    gameBoard.appendChild(createAnswerButton(option));
+  });
+}
+
+// Priprema ponuđene odgovore za mini igru.
+function buildQuestionOptions(optionCount) {
+  const distractors = shuffleItems(
+    letters.filter((item) => item.upper !== currentQuestion.upper)
+  ).slice(0, optionCount - 1);
+
+  return shuffleItems([currentQuestion, ...distractors]);
+}
+
+// Stvara gumb za ponuđeni odgovor.
+function createAnswerButton(option) {
+  const button = document.createElement("button");
+  const value = currentGame === "clickLetter" ? option.upper : option.lower;
+  const label = currentGame === "clickLetter" ? `Slovo ${value}` : `Malo slovo ${value}`;
+
+  button.type = "button";
+  button.className = `card answer-card ${currentGame === "clickLetter" ? "is-upper" : "is-lower"}`;
+  button.dataset.answer = option.upper;
+  button.textContent = value;
+  button.setAttribute("aria-label", label);
+  button.addEventListener("click", () => handleAnswerClick(button));
+
+  return button;
+}
+
+// Provjerava odgovor u mini igrama.
+function handleAnswerClick(button) {
+  if (boardLocked) {
+    return;
+  }
+
+  const isCorrect = button.dataset.answer === currentQuestion.upper;
+  attempts++;
+  attemptCountElement.textContent = attempts;
+
+  if (isCorrect) {
+    boardLocked = true;
+    correctAnswers++;
+    correctCountElement.textContent = correctAnswers;
+    button.classList.add("is-matched");
+    setMessage("Točno!", "correct");
+    playSound("correct");
+
+    setTimeout(goToNextQuestionOrEnd, 700);
+    return;
+  }
+
+  setMessage("Pokušaj ponovno", "wrong");
+  playSound("wrong");
+}
+
+// Prelazi na sljedeće pitanje ili završava mini igru.
+function goToNextQuestionOrEnd() {
+  currentQuestionIndex++;
+
+  if (currentQuestionIndex >= totalQuestions) {
+    endGame();
+    return;
+  }
+
+  renderQuestion();
+}
+
+// Računa zvjezdice za memory igru prema broju pokušaja.
+function getMemoryStars() {
+  if (attempts <= totalPairs + 1) {
+    return "★★★";
+  }
+
+  if (attempts <= totalPairs + 3) {
+    return "★★☆";
+  }
+
+  return "★☆☆";
+}
+
+// Računa zvjezdice za mini igre prema broju pokušaja.
+function getQuestionStars() {
+  if (attempts <= totalQuestions) {
+    return "★★★";
+  }
+
+  if (attempts <= totalQuestions + Math.ceil(totalQuestions / 2)) {
+    return "★★☆";
+  }
+
+  return "★☆☆";
+}
+
+// Prikazuje završni ekran s rezultatom za sve igre.
 function endGame() {
-  finalMessage.textContent = `Bravo! Pronašao si sve parove u ${attempts} pokušaja.`;
-  starsElement.textContent = getStars();
+  if (currentGame === "memory") {
+    finalMessage.textContent = `Pronašao/la si sve parove u ${attempts} pokušaja.`;
+    starsElement.textContent = getMemoryStars();
+  } else {
+    finalMessage.textContent = `Riješio/la si ${totalQuestions} zadataka u ${attempts} pokušaja.`;
+    starsElement.textContent = getQuestionStars();
+  }
+
   playSound("win");
   showScreen("end");
 }
 
+// Vraća korisnika na početni ekran s odabirom igre i razine.
+function goToStartScreen() {
+  showScreen("start");
+}
+
 // Povezivanje gumba s akcijama.
-startButton.addEventListener("click", () => showScreen("level"));
+gameOptionButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    selectGame(button.dataset.game);
+  });
+});
 
 levelButtons.forEach((button) => {
   button.addEventListener("click", () => {
-    startGame(button.dataset.level);
+    selectLevel(button.dataset.level);
   });
 });
 
+startButton.addEventListener("click", startSelectedGame);
+
 backButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    showScreen(button.dataset.target);
-  });
+  button.addEventListener("click", goToStartScreen);
 });
 
 playAgainButton.addEventListener("click", () => {
-  startGame(currentLevel);
+  if (currentGame === "memory") {
+    startMemoryGame();
+    return;
+  }
+
+  startQuestionGame();
 });
 
-changeLevelButton.addEventListener("click", () => {
-  showScreen("level");
-});
+changeGameButton.addEventListener("click", goToStartScreen);

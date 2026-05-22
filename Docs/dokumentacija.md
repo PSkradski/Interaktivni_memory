@@ -1,81 +1,144 @@
-# Interaktivni Memory - specifikacija projekta
+# Igrajmo se slovima - specifikacija projekta
 
 ## Naziv aplikacije
-Interaktivni Memory
+
+Igrajmo se slovima
 
 ## Cilj aplikacije
-Izraditi jednostavnu edukativnu web aplikaciju za djecu nižih razreda osnovne škole, posebno za djecu s ADHD-om i disleksijom. Aplikacija pomaže u učenju slova kroz povezivanje vizualnog prikaza slova sa zvukom slova.
+
+Cilj aplikacije je izraditi jednostavnu edukativnu web aplikaciju za djecu nižih razreda osnovne škole, posebno za djecu s ADHD-om i disleksijom.
+
+Aplikacija pomaže u učenju i prepoznavanju velikih i malih slova kroz tri kratke igre. Zadaci su kratki, vizualno jasni i podržani povratnim porukama, zvučnim efektima i motivacijskim zvjezdicama.
 
 ## Tehnologije
+
 - HTML
 - CSS
 - JavaScript
+- Bez frameworka
 - Bez backend sustava
 - Bez baze podataka
+- Bez Web Speech API-ja
 - Aplikacija radi lokalno u pregledniku
 
 ## Ciljana skupina
+
 - Djeca od 7 do 10 godina
 - Djeca s ADHD-om
 - Djeca s disleksijom
-- Djeca koja lakše uče kroz slike, zvuk i kratke zadatke
+- Djeca koja lakše uče kroz kratke zadatke, velike elemente, jasne boje i brzu povratnu informaciju
 
-## Glavne funkcionalnosti
+## Struktura aplikacije
 
-### 1. Početni ekran
-- Naziv aplikacije
-- Kratka uputa
-- Veliki gumb "Započni igru"
+Aplikacija sadrži tri glavna ekrana:
 
-### 2. Odabir razine
+1. Početni ekran s odabirom igre i razine
+2. Ekran igre
+3. Završni ekran
+
+Na početnom ekranu korisnik odabire jednu od tri igre i jednu od tri razine. Nakon toga pokreće zadatak gumbom "Započni".
+
+## Edukativne igre
+
+### 1. Memory slova
+
+Memory slova je postojeća memory aktivnost s parovima karata.
+
+Korisnik otvara kartice i spaja veliko slovo s odgovarajućim malim slovom. Točan par ostaje otvoren, a netočan par se zatvara nakon kratke pauze.
+
+Razine:
+
 - Lagano: 3 para
 - Srednje: 4 para
 - Teško: 6 parova
 
-### 3. Memory igra
-- Kartice su prikazane u mreži
-- Postoje kartice sa slovima
-- Postoje kartice sa zvukom
-- Korisnik treba spojiti slovo s odgovarajućim zvukom
-- Klik na zvučnu karticu reproducira glas slova
-- Točan par ostaje otvoren
-- Netočan par se zatvara nakon kratkog vremena
-- Prikazuje se povratna informacija:
-  - "Točno!"
-  - "Pokušaj ponovno"
+### 2. Klikni slovo
 
-### 4. Završni ekran
-- Pohvalna poruka
-- Rezultat
-- Gumb "Igraj ponovno"
-- Gumb "Odaberi drugu razinu"
+Klikni slovo odgovara zadatku "Klikni traženo slovo".
 
-## Dizajn
-- Jednostavno i pregledno sučelje
-- Veliki gumbi
-- Velika čitljiva slova
-- Minimalno teksta
-- Dovoljno razmaka
-- Blage boje
-- Kratke animacije
-- Bez nepotrebnih vizualnih distrakcija
+Korisniku se prikaže cilj, na primjer "Klikni slovo: M". Ispod se prikazuju ponuđena velika slova. Korisnik mora kliknuti točno slovo.
 
-## Zvuk
-- Koristiti Web Speech API za izgovor slova
-- Ako Web Speech API nije podržan, prikazati poruku korisniku
-- Kasnije je moguće dodati lokalne MP3 datoteke
+Razine:
 
-## Podaci
-- Slova se nalaze u JavaScript polju
-- Razine težine određuju broj parova
-- Nema baze podataka
-- Nema backend sustava
+- Lagano: 3 ponuđena slova, 5 pitanja
+- Srednje: 4 ponuđena slova, 6 pitanja
+- Teško: 5 ponuđenih slova, 8 pitanja
 
-## Navigacija
-Početni ekran → Odabir razine → Igra → Završni ekran
+### 3. Pronađi malo slovo
 
-## Dodatni zahtjevi
-- Kod mora biti komentiran na hrvatskom jeziku
-- Aplikacija mora biti jednostavna za pokretanje
-- Projekt mora imati README.md
-- Projekt mora biti spremljen na GitHub
+Pronađi malo slovo odgovara prepoznavanju istog slova u drugom obliku.
+
+Korisniku se prikaže veliko slovo, na primjer "Pronađi malo slovo za: B". Ispod se prikazuju ponuđena mala slova. Korisnik mora kliknuti odgovarajuće malo slovo.
+
+Razine:
+
+- Lagano: 3 ponuđena mala slova, 5 pitanja
+- Srednje: 4 ponuđena mala slova, 6 pitanja
+- Teško: 5 ponuđenih malih slova, 8 pitanja
+
+## Zahtjev za minimalno 3 edukativna zadatka
+
+Aplikacija ispunjava zahtjev za minimalno tri edukativna zadatka:
+
+- Memory slova je memory aktivnost s parovima karata.
+- Klikni slovo je zadatak u kojem korisnik klikne traženo slovo.
+- Pronađi malo slovo je zadatak prepoznavanja istog slova u drugom obliku.
+
+## Povratna informacija
+
+Aplikacija koristi kratke i jasne poruke:
+
+- "Klikni i riješi zadatak."
+- "Točno!"
+- "Pokušaj ponovno"
+- "Bravo!"
+
+## Zvučni efekti
+
+Aplikacija ne koristi Web Speech API i ne izgovara slova. Umjesto toga koristi lokalne WAV zvučne efekte:
+
+- `audio/correct.wav`
+- `audio/wrong.wav`
+- `audio/win.wav`
+
+Ako audio datoteke nedostaju ili ih preglednik blokira, aplikacija i dalje radi normalno.
+
+## Motivacijski sustav
+
+Zvjezdice predstavljaju motivacijski sustav. Na završnom ekranu korisnik vidi:
+
+- završnu poruku
+- tekst "Tvoj rezultat:"
+- broj osvojenih zvjezdica
+- gumb "Igraj ponovno"
+- gumb "Odaberi drugu igru"
+
+U igri Memory slova broj zvjezdica ovisi o broju pokušaja u odnosu na broj parova. U igrama Klikni slovo i Pronađi malo slovo broj zvjezdica ovisi o ukupnom broju pokušaja potrebnih za rješavanje svih zadataka.
+
+Na taj način aplikacija ne nagrađuje samo završetak igre, nego i točnost, pažnju i manji broj pogrešnih pokušaja tijekom rješavanja.
+
+Mogući rezultati:
+
+- `★★★`
+- `★★☆`
+- `★☆☆`
+
+## Pristupačnost
+
+Aplikacija koristi:
+
+- `aria-live="polite"` za povratne i završne poruke
+- opisne `aria-label` oznake na karticama i odgovorima
+- velike klikabilne gumbe
+- jednostavne tekstove i jasnu vizualnu hijerarhiju
+
+## Responzivnost
+
+Aplikacija je prilagođena manjim ekranima. Gumbi i kartice ostaju dovoljno veliki za dodir, a raspored se prilagođava širini ekrana.
+
+## Pokretanje
+
+Aplikacija se pokreće lokalno otvaranjem datoteke `index.html` iz raspakirane mape projekta.
+
+Aplikaciju ne treba pokretati direktno iz ZIP datoteke jer se CSS, JavaScript i audio datoteke možda neće pravilno učitati.
+

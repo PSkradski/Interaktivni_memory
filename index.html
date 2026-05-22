@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interaktivni Memory</title>
+  <title>Igrajmo se slovima</title>
 
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -11,43 +11,65 @@
 
   <main class="app">
 
-    <!-- Početni ekran -->
+    <!-- Početni ekran s odabirom igre i razine -->
     <section id="start-screen" class="screen active">
-      <h1>Interaktivni Memory</h1>
+      <h1>Igrajmo se slovima</h1>
       <p class="intro-text">
-        Pronađi parove slova i osvoji zvjezdice.
+        Vježbaj velika i mala slova kroz kratke zabavne igre.
       </p>
-      <button id="start-button" class="main-button">
-        Započni igru
-      </button>
-    </section>
 
-    <!-- Ekran za odabir razine -->
-    <section id="level-screen" class="screen">
-      <button class="back-button" data-target="start">Početna</button>
-      <h2>Odaberi razinu</h2>
+      <h2 class="section-title">Odaberi igru</h2>
+      <div class="game-options" role="group" aria-label="Odabir igre">
+        <button class="game-option" data-game="memory" aria-pressed="false">
+          <strong>Memory slova</strong>
+          <span>Spoji veliko i malo slovo.</span>
+        </button>
 
-      <div class="level-buttons">
-        <button class="level-button" data-level="easy">Lagano<br><span>3 para slova</span></button>
-        <button class="level-button" data-level="medium">Srednje<br><span>4 para slova</span></button>
-        <button class="level-button" data-level="hard">Teško<br><span>6 parova slova</span></button>
+        <button class="game-option" data-game="clickLetter" aria-pressed="false">
+          <strong>Klikni slovo</strong>
+          <span>Pronađi traženo slovo.</span>
+        </button>
+
+        <button class="game-option" data-game="lowercase" aria-pressed="false">
+          <strong>Pronađi malo slovo</strong>
+          <span>Spoji veliko slovo s malim slovom.</span>
+        </button>
       </div>
+
+      <h2 class="section-title">Odaberi razinu</h2>
+      <div class="level-buttons" role="group" aria-label="Odabir razine">
+        <button class="level-button" data-level="easy" aria-pressed="false">Lagano</button>
+        <button class="level-button" data-level="medium" aria-pressed="false">Srednje</button>
+        <button class="level-button" data-level="hard" aria-pressed="false">Teško</button>
+      </div>
+
+      <p id="selection-message" class="selection-message" aria-live="polite">
+        Odaberi igru i razinu.
+      </p>
+
+      <button id="start-button" class="main-button" disabled>
+        Započni
+      </button>
     </section>
 
     <!-- Ekran igre -->
     <section id="game-screen" class="screen">
       <button class="back-button" data-target="start">Početna</button>
-      <h2>Pronađi parove</h2>
+      <h2 id="game-title">Memory slova</h2>
+      <p id="game-instruction" class="intro-text">Spoji veliko i malo slovo.</p>
 
       <div class="game-info">
-        <p>Pronađeni parovi: <span id="matched-count">0</span>/<span id="total-pairs">0</span></p>
+        <p id="pairs-info">Pronađeni parovi: <span id="matched-count">0</span>/<span id="total-pairs">0</span></p>
+        <p id="task-info" class="hidden">Zadatak: <span id="task-count">1</span>/<span id="total-tasks">5</span></p>
+        <p id="correct-info" class="hidden">Točno: <span id="correct-count">0</span>/<span id="question-total">5</span></p>
         <p>Pokušaji: <span id="attempt-count">0</span></p>
       </div>
 
-      <p id="message" class="message" aria-live="polite">Klikni dvije kartice i pronađi par.</p>
+      <p id="target-text" class="target-text hidden" aria-live="polite"></p>
+      <p id="message" class="message" aria-live="polite">Klikni i riješi zadatak.</p>
 
       <div id="game-board" class="game-board">
-        <!-- Kartice se dodaju pomoću JavaScripta -->
+        <!-- Kartice i odgovori dodaju se pomoću JavaScripta -->
       </div>
     </section>
 
@@ -56,7 +78,7 @@
       <button class="back-button" data-target="start">Početna</button>
       <h2>Bravo!</h2>
       <p id="final-message" aria-live="polite">
-        Uspješno si pronašao sve parove.
+        Uspješno si završio/la igru.
       </p>
       <p class="stars-label">Tvoj rezultat:</p>
       <p id="stars" class="stars">★★★</p>
@@ -65,8 +87,8 @@
         Igraj ponovno
       </button>
 
-      <button id="change-level-button" class="secondary-button">
-        Odaberi drugu razinu
+      <button id="change-game-button" class="secondary-button">
+        Odaberi drugu igru
       </button>
     </section>
 
